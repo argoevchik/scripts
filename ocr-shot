@@ -1,4 +1,5 @@
 #!/bin/bash
+# simple yet nice tool to extract text from screenshots
 
 # Run tesseract to list available languages
 hyprshot -m region -o /tmp/ocr -f tesseract-shot.png
