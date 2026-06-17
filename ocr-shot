@@ -39,7 +39,6 @@ if [[ "$SELECTION" =~ ^[0-9]+$ ]] && [ "$SELECTION" -ge 1 ] && [ "$SELECTION" -l
 else
     echo "❌ Invalid selection. Defaulting to ${AVAILABLE_LANGS[0]}"
     LC_CODE=${AVAILABLE_LANGS[0]}
-    # exit 1
 fi
 echo "---"
 # The variable LC_CODE now holds the selected language code (e.g., 'eng')
