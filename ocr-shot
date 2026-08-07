@@ -27,25 +27,37 @@ for i in "${!AVAILABLE_LANGS[@]}"; do
     echo "[$((i+1))] ${AVAILABLE_LANGS[$i]}"
 done
 echo "-----------------------"
-# Prompt user for selection
-read -rp "Please select a language number: " SELECTION
-# Validate selection
-if [[ "$SELECTION" =~ ^[0-9]+$ ]] && [ "$SELECTION" -ge 1 ] && [ "$SELECTION" -le "${#AVAILABLE_LANGS[@]}" ]; then
-    # Calculate the index (selection number - 1)
-    SELECTED_INDEX=$((SELECTION - 1))
-    # Assign the selected language code to the variable LC_CODE
-    LC_CODE=${AVAILABLE_LANGS[$SELECTED_INDEX]}
-    echo "✔ Success! The selected language code is: $LC_CODE"
-else
-    echo "❌ Invalid selection. Defaulting to ${AVAILABLE_LANGS[0]}"
-    LC_CODE=${AVAILABLE_LANGS[0]}
-fi
-echo "---"
-# The variable LC_CODE now holds the selected language code (e.g., 'eng')
-# You can now use this variable in subsequent commands: tesseract "$IMAGE" "$LC_CODE"
 
+# Prompt user for selection (e.g., 1,2)
+read -rp "Please select language numbers (comma-separated, e.g., 1,2): " SELECTION_INPUT
+
+# Process the input and build a plus-separated list of codes
+SELECTED_CODES=""
+IFS=',' read -ra INPUT_ARRAY <<< "$SELECTION_INPUT"
+
+for i in "${INPUT_ARRAY[@]}"; do
+    # Trim whitespace and check if it's a valid number
+    idx=$(echo "$i" | xargs) 
+    if [[ "$idx" =~ ^[0-9]+$ ]] && [ "$idx" -ge 1 ] && [ "$idx" -le "${#AVAILABLE_LANGS[@]}" ]; then
+        INDEX=$((idx - 1))
+        SELECTED_CODES+="${AVAILABLE_LANGS[$INDEX]}+"
+    fi
+done
+
+# Remove the trailing plus and assign to LC_CODE
+LC_CODE="${SELECTED_CODES%+}"
+
+if [ -z "$LC_CODE" ]; then
+    echo "⚠️ No valid selections made. Defaulting to ${AVAILABLE_LANGS[0]}"
+    LC_CODE="${AVAILABLE_LANGS[0]}"
+fi
+
+echo "✔ Success! The selected codes are: $LC_CODE"
+echo "---"
+
+# Now LC_CODE will look like "eng+fra" if you picked 1 and 2
 tesseract "$INPUT_FILE" "$OUTPUT_FILE_BASE" -l "$LC_CODE" &> /dev/null
-$EDITOR $OUTPUT_FILE
+$EDITOR "$OUTPUT_FILE"
 cat "$OUTPUT_FILE"
 rm "$INPUT_FILE"
 rm "$OUTPUT_FILE"
